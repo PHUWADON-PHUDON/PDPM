@@ -1,14 +1,7 @@
-import { getToken } from "next-auth/jwt"
-import { cookies, headers } from "next/headers"
+import { auth } from "../configs/auth"; 
 
 export default async function userId() {
-    const token = await getToken({
-        req: {
-            headers: await headers(),
-            cookies: await cookies(),
-        } as any,
-        secret: process.env.AUTH_SECRET
-    });
+  const session = await auth();
 
-    return (token?.id as string) ?? null;
+  return session?.user?.id ?? null;
 }
