@@ -1,0 +1,81 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/lib/generated/prisma"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum TaskStatus {
+  TODO
+  INPROGRESS
+  INREVIEW
+  SUCCESS
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  name         String?
+  passwordHash String?
+  createdAt    DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  projects     Project[]
+
+  @@map("users")
+}
+
+model Project {
+  id        String   @id @default(uuid())
+  userId  String
+  name      String
+  githubUrl String?
+
+  tasks     Task[]
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("projects")
+}
+
+model Task {
+  id        String     @id @default(uuid())
+  projectId String
+  name      String
+  status    TaskStatus @default(TODO)
+
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  subTasks  SubTask[]
+
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([projectId])
+  @@map("tasks")
+}
+
+model SubTask {
+  id        String     @id @default(uuid())
+  taskId    String
+  name      String
+  status    TaskStatus @default(TODO)
+
+  task       Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([taskId])
+  @@map("sub_tasks")
+}
